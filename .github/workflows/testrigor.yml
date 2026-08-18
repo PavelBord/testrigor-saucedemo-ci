@@ -1,0 +1,33 @@
+name: testRigor Smoke Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  testrigor:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install testRigor CLI
+        run: npm install -g testrigor-cli
+
+      - name: Run testRigor Suite
+        env:
+          TESTRIGOR_TOKEN: ${{ secrets.TESTRIGOR_TOKEN }}
+        run: |
+          testrigor test-suite run xoetuXcqmoLGDMseP \
+            --auth-token "$TESTRIGOR_TOKEN" \
+            --junit-report-save-path ./testrigor-report.xml
+
+      - name: Upload testRigor JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testrigor-report
+          path: testrigor-report.xml
